@@ -2,31 +2,34 @@ import Link from "next/link";
 import { ArrowDoodle, StarDoodle, UnderlineDoodle } from "@/components/Doodle";
 import FolderStack from "@/components/FolderStack";
 import SampleBadge from "@/components/SampleBadge";
+import Stars from "@/components/Stars";
+import { OFFERINGS } from "@/lib/catalog";
 import { getViewer } from "@/lib/reviews";
 
 export default async function HomePage() {
   const { user } = await getViewer();
+  const example = OFFERINGS[0];
 
   return (
     <>
       <section className="hero">
         <div className="container hero-inner">
           <h1 className="hero-title">
-            Know your{" "}
+            Pick the right{" "}
             <span className="underlined">
-              professors
+              professor
               <UnderlineDoodle />
             </span>{" "}
             before you enroll.
           </h1>
           <p className="hero-sub">
-            RANKED is where IE University students rank professors and share honest reviews of their
-            classes, school by school.
+            Anonymous 1–5 ratings and one-line reviews from IE University students on teaching,
+            workload and exams, so you choose your classes and sections with confidence.
           </p>
           <div className="hero-cta">
             {/* The one primary button. Logged out it is the sign-up button. */}
             <Link href={user ? "#schools" : "/signup"} className="btn btn-primary btn-lg">
-              {user ? "Get to know your professors" : "Sign up: get to know your professors"}
+              {user ? "Browse professors" : "Sign up free to read reviews"}
             </Link>
             <p className="hero-note">
               {user ? (
@@ -36,6 +39,18 @@ export default async function HomePage() {
               )}
             </p>
           </div>
+          {/* What you get, visible in the first 5 seconds. */}
+          <figure className="hero-example" aria-label="Example of a review on RANKED">
+            <figcaption className="hero-example-label">Example review</figcaption>
+            <div className="review-head">
+              <div>
+                <p className="review-prof">{example.professor}</p>
+                <p className="review-course">{example.course}</p>
+              </div>
+              <Stars value={4} />
+            </div>
+            <p className="review-body">&ldquo;Clear lectures and fair exams, but the weekly reading is heavy. Start early.&rdquo;</p>
+          </figure>
           <ArrowDoodle className="hero-arrow" />
         </div>
       </section>
