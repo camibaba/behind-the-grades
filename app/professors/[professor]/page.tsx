@@ -6,7 +6,7 @@ import ReviewItem from "@/components/ReviewItem";
 import SampleBadge from "@/components/SampleBadge";
 import Stars from "@/components/Stars";
 import { coursesOfProfessor, professorById, schoolById, schoolTrail } from "@/lib/catalog";
-import { FEW_REVIEWS, getViewer, rankProfessors, type RatingRow } from "@/lib/reviews";
+import { FEW_REVIEWS, getSharedReviews, getViewer, rankProfessors } from "@/lib/reviews";
 
 type Params = { params: Promise<{ professor: string }> };
 
@@ -27,16 +27,9 @@ export default async function ProfessorPage({ params }: Params) {
   let reviews: { id: string; course: string; rating: number; semester: string; body: string }[] | null = null;
   let schoolRank: ReturnType<typeof rankProfessors> | null = null;
   if (user) {
-    const [mine, all] = await Promise.all([
-      supabase
-        .from("reviews")
-        .select("id, course, rating, semester, body, created_at")
-        .eq("professor", professor.name)
-        .order("created_at", { ascending: false }),
-      supabase.from("reviews").select("professor, course, rating"),
-    ]);
-    reviews = mine.data ?? [];
-    schoolRank = rankProfessors((all.data ?? []) as RatingRow[], { schoolId: school.id });
+    const all = await getSharedReviews(supabase);
+    reviews = all.filter((r) => r.professor === professor.name);
+    schoolRank = rankProfessors(all, { schoolId: school.id });
   }
   const entry = schoolRank?.ranked.find((r) => r.professor.id === professor.id);
   const rankedCount = schoolRank?.ranked.length ?? 0;

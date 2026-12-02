@@ -20,12 +20,14 @@ alter table public.reviews enable row level security;
 revoke all on public.reviews from anon;
 grant select, insert, update, delete on public.reviews to authenticated;
 
--- Any logged-in user can read every review.
+-- Users can only read their own rows. Other students' reviews are shared
+-- anonymously through public.shared_reviews() (see supabase/isolation.sql).
 drop policy if exists "Logged-in users can read reviews" on public.reviews;
-create policy "Logged-in users can read reviews"
+drop policy if exists "Users can read their own reviews" on public.reviews;
+create policy "Users can read their own reviews"
   on public.reviews for select
   to authenticated
-  using (auth.uid() is not null);
+  using (auth.uid() = user_id);
 
 -- Users can only create reviews as themselves.
 drop policy if exists "Users can insert their own reviews" on public.reviews;

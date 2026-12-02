@@ -18,12 +18,36 @@ export async function getViewer() {
   return { supabase, user };
 }
 
+// Every student's review, WITHOUT who wrote it. Reads go through the
+// shared_reviews() database function because RLS only lets a user read their own
+// rows in the reviews table. Falls back to the table if the function is missing.
+export type SharedReview = {
+  id: string;
+  professor: string;
+  course: string;
+  rating: number;
+  semester: string;
+  body: string;
+  created_at: string;
+};
+
+export async function getSharedReviews(
+  supabase: Awaited<ReturnType<typeof createClient>>
+): Promise<SharedReview[]> {
+  const rpc = await supabase.rpc("shared_reviews");
+  if (!rpc.error) return (rpc.data ?? []) as SharedReview[];
+  const { data } = await supabase
+    .from("reviews")
+    .select("id, professor, course, rating, semester, body, created_at")
+    .order("created_at", { ascending: false });
+  return data ?? [];
+}
+
 // Minimal columns for averages, counts and rankings. Returns null for logged-out visitors.
 export async function getRatingRows(): Promise<RatingRow[] | null> {
   const { supabase, user } = await getViewer();
   if (!user) return null;
-  const { data } = await supabase.from("reviews").select("professor, course, rating");
-  return data ?? [];
+  return getSharedReviews(supabase);
 }
 
 export function statsFor(rows: RatingRow[], match: (r: RatingRow) => boolean): Stats {

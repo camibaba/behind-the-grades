@@ -54,13 +54,14 @@ export default function ReviewsApp({
       const { data, error } = await supabase
         .from("reviews")
         .select(COLUMNS)
+        .eq("user_id", userId) // only my own reviews (RLS enforces this too)
         .order("created_at", { ascending: false });
       if (error) setError(error.message);
       else setReviews(data ?? []);
       setLoading(false);
     }
     load();
-  }, [supabase]);
+  }, [supabase, userId]);
 
   async function handleAdd(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -193,9 +194,9 @@ export default function ReviewsApp({
 
       <section className="reviews-section" aria-labelledby="all-title">
         <div className="reviews-head">
-          <h2 id="all-title" className="section-title">Latest reviews</h2>
+          <h2 id="all-title" className="section-title">Your reviews</h2>
           <label className="search-inline">
-            <span className="sr-only">Search reviews by professor or course</span>
+            <span className="sr-only">Search your reviews by professor or course</span>
             <input
               type="search"
               placeholder="Filter by professor or course"
@@ -208,7 +209,7 @@ export default function ReviewsApp({
         {loading ? (
           <p className="muted">Loading reviews…</p>
         ) : visible.length === 0 ? (
-          <p className="empty">{q ? "No reviews match your search." : "No reviews yet. Be the first."}</p>
+          <p className="empty">{q ? "No reviews match your search." : "You haven't posted a review yet."}</p>
         ) : (
           <ul className="review-list">
             {visible.map((r) => {

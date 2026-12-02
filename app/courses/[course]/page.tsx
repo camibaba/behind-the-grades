@@ -6,7 +6,7 @@ import RatingInline from "@/components/RatingInline";
 import ReviewItem from "@/components/ReviewItem";
 import SampleBadge from "@/components/SampleBadge";
 import { courseById, professorsOfCourse, schoolById, schoolTrail } from "@/lib/catalog";
-import { getViewer, statsFor } from "@/lib/reviews";
+import { getSharedReviews, getViewer, statsFor } from "@/lib/reviews";
 
 type Params = { params: Promise<{ course: string }> };
 
@@ -24,13 +24,7 @@ export default async function CoursePage({ params }: Params) {
 
   const { supabase, user } = await getViewer();
   const reviews = user
-    ? ((
-        await supabase
-          .from("reviews")
-          .select("id, professor, course, rating, semester, body, created_at")
-          .eq("course", course.name)
-          .order("created_at", { ascending: false })
-      ).data ?? [])
+    ? (await getSharedReviews(supabase)).filter((r) => r.course === course.name)
     : null;
 
   return (
